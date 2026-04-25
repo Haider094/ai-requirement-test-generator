@@ -1,95 +1,62 @@
-# 🧪 AI-Powered Requirements-to-Test-Case Generator
+# ReqForge
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green.svg)](https://fastapi.tiangolo.com/)
-[![LangChain](https://img.shields.io/badge/LangChain-Latest-orange.svg)](https://langchain.com/)
+Paste in your software requirements, get test cases back.
 
-An AI-driven tool that automatically analyzes software requirements and generates comprehensive test cases, improving testing efficiency and requirement traceability.
+ReqForge uses an LLM under the hood to read your requirements and spit out functional, edge case, and negative tests — complete with steps, expected results, and a traceability matrix linking each test back to its source requirement.
 
-## 🎯 Overview
+---
 
-This tool addresses a critical challenge in software development: **bridging the gap between requirements and testing**. By leveraging Large Language Models (LLMs), it automatically:
+## Features
 
-- Parses and understands software requirements
-- Generates relevant test cases with clear steps
-- Maps test cases back to requirements for traceability
-- Identifies edge cases and boundary conditions
-- Supports multiple output formats (Markdown, JSON, CSV)
+- Parses requirements written in plain natural language
+- Generates functional, negative, and boundary test cases
+- Builds a traceability matrix (test ↔ requirement)
+- Supports OpenAI, Anthropic Claude, or local models
+- CLI, REST API, and Python SDK
+- Export to JSON, Markdown, or CSV
 
-## 🏗️ Architecture
+---
 
-```
-┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│   Requirements  │────▶│   AI Processing  │────▶│   Test Cases    │
-│   (Input)       │     │   (LLM Engine)   │     │   (Output)      │
-└─────────────────┘     └──────────────────┘     └─────────────────┘
-        │                        │                        │
-        ▼                        ▼                        ▼
-   • Plain text            • Parsing            • Test descriptions
-   • JSON format           • Analysis           • Test steps
-   • Markdown              • Generation         • Expected results
-                           • Validation         • Traceability matrix
-```
-
-## 🚀 Features
-
-- **Intelligent Parsing**: Understands requirements in natural language
-- **Comprehensive Test Generation**: Creates functional, edge case, and negative tests
-- **Traceability Matrix**: Maps each test case to source requirements
-- **Multiple LLM Support**: Works with OpenAI, Anthropic Claude, or local models
-- **REST API**: Easy integration with existing tools
-- **Export Options**: JSON, Markdown, CSV formats
-
-## 📦 Installation
+## Getting Started
 
 ```bash
-# Clone the repository
 git clone https://github.com/Haider094/ai-requirement-test-generator.git
 cd ai-requirement-test-generator
 
-# Create virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate       # Windows: venv\Scripts\activate
 
-# Install dependencies
 pip install -r requirements.txt
 
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your API keys
+cp .env.example .env           # then add your API key
 ```
 
-## ⚙️ Configuration
-
-Create a `.env` file with your configuration:
+`.env` setup:
 
 ```env
-OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_API_KEY=your_key_here
 MODEL_NAME=gpt-4
 MAX_TOKENS=2000
 ```
 
-## 🔧 Usage
+---
 
-### Command Line
+## Usage
+
+### CLI
 
 ```bash
-# Generate test cases from a requirements file
 python src/main.py --input requirements.txt --output tests.md
 
-# Generate with specific format
+# or export as JSON
 python src/main.py --input requirements.txt --output tests.json --format json
 ```
 
 ### REST API
 
-Start the server:
-
 ```bash
 uvicorn src.api:app --reload --port 8000
 ```
-
-Make a request:
 
 ```bash
 curl -X POST "http://localhost:8000/generate" \
@@ -102,82 +69,73 @@ curl -X POST "http://localhost:8000/generate" \
   }'
 ```
 
-### Python SDK
+### Python
 
 ```python
 from src.generator import TestCaseGenerator
 
-generator = TestCaseGenerator()
+gen = TestCaseGenerator()
 
 requirements = [
     "The system shall allow users to login with email and password",
     "The system shall lock account after 3 failed login attempts"
 ]
 
-test_cases = generator.generate(requirements)
-for tc in test_cases:
-    print(f"Test: {tc.title}")
-    print(f"Steps: {tc.steps}")
-    print(f"Expected: {tc.expected_result}")
+for tc in gen.generate(requirements):
+    print(tc.title)
+    print(tc.steps)
+    print(tc.expected_result)
 ```
 
-## 📋 Example Output
+---
 
-**Input Requirement:**
-> "The system shall allow users to login with email and password"
+## Example
 
-**Generated Test Cases:**
+**Input:** *"The system shall allow users to login with email and password"*
 
-| ID | Test Case | Type | Steps | Expected Result |
-|----|-----------|------|-------|-----------------|
-| TC-001 | Valid Login | Functional | 1. Navigate to login page<br>2. Enter valid email<br>3. Enter valid password<br>4. Click Login | User is authenticated and redirected to dashboard |
-| TC-002 | Invalid Email Format | Negative | 1. Navigate to login page<br>2. Enter "invalid-email"<br>3. Enter password<br>4. Click Login | Error message: "Invalid email format" |
-| TC-003 | Empty Password | Boundary | 1. Navigate to login page<br>2. Enter valid email<br>3. Leave password empty<br>4. Click Login | Error message: "Password is required" |
+| ID | Test Case | Type | Expected Result |
+|----|-----------|------|-----------------|
+| TC-001 | Valid login | Functional | Redirected to dashboard |
+| TC-002 | Invalid email format | Negative | "Invalid email format" error |
+| TC-003 | Empty password field | Boundary | "Password is required" error |
 
-## 🗂️ Project Structure
+---
+
+## Project Structure
 
 ```
 ai-requirement-test-generator/
 ├── src/
-│   ├── __init__.py
-│   ├── main.py           # CLI entry point
-│   ├── api.py            # FastAPI REST API
-│   ├── generator.py      # Core AI logic
-│   ├── models.py         # Data models
-│   └── prompts.py        # LLM prompt templates
+│   ├── main.py          # CLI entry point
+│   ├── api.py           # REST API
+│   ├── generator.py     # Core AI logic
+│   ├── models.py        # Data models
+│   └── prompts.py       # LLM prompt templates
 ├── tests/
-│   ├── test_generator.py
-│   └── test_api.py
-├── docs/
-│   └── examples/
 ├── requirements.txt
 ├── Dockerfile
-├── .env.example
-└── README.md
+└── .env.example
 ```
 
-## 🧪 Running Tests
+---
+
+## Running Tests
 
 ```bash
 pytest tests/ -v
 ```
 
-## 🐳 Docker
+## Docker
 
 ```bash
-# Build image
-docker build -t ai-test-generator .
-
-# Run container
-docker run -p 8000:8000 --env-file .env ai-test-generator
+docker build -t reqforge .
+docker run -p 8000:8000 --env-file .env reqforge
 ```
-
-
-## 👤 Author
-
-**Wajahat Haider**
-- LinkedIn: [wajahat-haider89](https://linkedin.com/in/wajahat-haider89)
-- GitHub: [Haider094](https://github.com/Haider094)
 
 ---
 
+## Stack
+
+Python · FastAPI · LangChain · OpenAI / Anthropic Claude
+
+---
